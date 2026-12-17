@@ -20,6 +20,7 @@
 | `krmoff23.blizu.club`               | `krmoff23-frontend:80`              | `krmoff23-backend:3000`              |
 | `sterk2020.blizu.club`              | `sterk2020-frontend:80`             | `sterk2020-backend:3000`             |
 | `taskmanager-sterk2020.blizu.club`  | `taskmanager-frontend:80`           | `taskmanager-backend:3000`           |
+| `taskmanager-push-test.blizu.club` | `taskmanager-clone-frontend:80`     | `taskmanager-clone-backend:3000`    |
 | `tasktracker.blizu.club`            | `krmoff23-tasktracker-frontend:80`  | `krmoff23-tasktracker-backend:3000`  |
 
 Сам `blizu.club` проектам не отдаётся: на `https://blizu.club/` висит
