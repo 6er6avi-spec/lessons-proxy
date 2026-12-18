@@ -20,6 +20,7 @@
 | `krmoff23.blizu.club`               | `krmoff23-frontend:80`              | `krmoff23-backend:3000`              |
 | `sterk2020.blizu.club`              | `sterk2020-frontend:80`             | `sterk2020-backend:3000`             |
 | `taskmanager-sterk2020.blizu.club`  | `taskmanager-frontend:80`           | `taskmanager-backend:3000`           |
+| `taskmanager-pm77-test.blizu.club`  | `taskmanager-pm77-test-frontend:80` | `taskmanager-pm77-test-backend:3000` |
 | `tasktracker.blizu.club`            | `krmoff23-tasktracker-frontend:80`  | `krmoff23-tasktracker-backend:3000`  |
 
 Сам `blizu.club` проектам не отдаётся: на `https://blizu.club/` висит
@@ -170,6 +171,24 @@ docker compose restart nginx                       # применить
 `nginx -s reload` проверят и применят старый конфиг. `docker compose run`
 поднимает временный контейнер (без портов), который видит актуальный файл, а
 `restart` перемонтирует его в рабочий. Перерыв на restart около секунды.
+
+
+## Apply a reviewed proxy change through GitHub Actions
+
+After a proxy-route PR is merged into `main`, the shared configuration can be
+applied with the `Apply shared proxy config safely` workflow. Add these
+repository Actions secrets to this repository:
+
+- `TASKMANAGER_PM77_SSH_HOST`
+- `TASKMANAGER_PM77_SSH_USER` (must have Docker access and permission to restart the proxy)
+- `TASKMANAGER_PM77_SSH_KEY`
+- `TASKMANAGER_PM77_KNOWN_HOSTS`
+
+The workflow accepts only the expected fork remote, refuses a dirty checkout,
+pulls `main`, validates the new config in a temporary nginx container, and
+restarts `proxy-nginx` only if validation succeeds. Restarting the shared proxy
+causes a brief interruption (normally about one second) for all proxied sites;
+it does not restart any application or database container.
 
 ## Сертификат
 
