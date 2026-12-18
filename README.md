@@ -172,6 +172,24 @@ docker compose restart nginx                       # применить
 поднимает временный контейнер (без портов), который видит актуальный файл, а
 `restart` перемонтирует его в рабочий. Перерыв на restart около секунды.
 
+
+## Apply a reviewed proxy change through GitHub Actions
+
+After a proxy-route PR is merged into `main`, the shared configuration can be
+applied with the `Apply shared proxy config safely` workflow. Add these
+repository Actions secrets to this repository:
+
+- `TASKMANAGER_PM77_SSH_HOST`
+- `TASKMANAGER_PM77_SSH_USER` (must have Docker access and permission to restart the proxy)
+- `TASKMANAGER_PM77_SSH_KEY`
+- `TASKMANAGER_PM77_KNOWN_HOSTS`
+
+The workflow accepts only the expected fork remote, refuses a dirty checkout,
+pulls `main`, validates the new config in a temporary nginx container, and
+restarts `proxy-nginx` only if validation succeeds. Restarting the shared proxy
+causes a brief interruption (normally about one second) for all proxied sites;
+it does not restart any application or database container.
+
 ## Сертификат
 
 Wildcard-сертификат на `blizu.club` и `*.blizu.club` выпущен у регистратора
