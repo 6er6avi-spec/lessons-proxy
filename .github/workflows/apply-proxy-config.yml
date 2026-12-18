@@ -1,0 +1,57 @@
+name: Apply shared proxy config safely
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apply-proxy-config:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start SSH agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.TASKMANAGER_PM77_SSH_KEY }}
+
+      - name: Configure pinned VPS host key
+        env:
+          KNOWN_HOSTS: ${{ secrets.TASKMANAGER_PM77_KNOWN_HOSTS }}
+        run: |
+          test -n "$KNOWN_HOSTS" || { echo "Missing TASKMANAGER_PM77_KNOWN_HOSTS"; exit 1; }
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Validate and apply proxy config
+        env:
+          SSH_HOST: ${{ secrets.TASKMANAGER_PM77_SSH_HOST }}
+          SSH_USER: ${{ secrets.TASKMANAGER_PM77_SSH_USER }}
+        run: |
+          set -Eeuo pipefail
+          test -n "$SSH_HOST" || { echo "Missing TASKMANAGER_PM77_SSH_HOST"; exit 1; }
+          test -n "$SSH_USER" || { echo "Missing TASKMANAGER_PM77_SSH_USER"; exit 1; }
+
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" '
+            set -Eeuo pipefail
+            cd /opt/lessons-proxy
+            expected="https://github.com/6er6avi-spec/lessons-proxy.git"
+            actual="$(git remote get-url origin)"
+            if [[ "$actual" != "$expected" ]]; then
+              echo "Unexpected proxy origin: $actual; refusing to deploy." >&2
+              exit 1
+            fi
+            if [[ -n "$(git status --porcelain)" ]]; then
+              echo "Proxy checkout has local changes; refusing to overwrite them." >&2
+              exit 1
+            fi
+            git fetch origin main
+            git checkout main
+            git pull --ff-only origin main
+            docker compose run --rm --no-deps nginx nginx -t
+            docker compose restart nginx
+            echo "Shared proxy config applied after successful nginx validation."
+          '
