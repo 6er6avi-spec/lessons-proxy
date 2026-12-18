@@ -38,12 +38,14 @@ jobs:
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" '
             set -Eeuo pipefail
             cd /opt/lessons-proxy
-            expected="https://github.com/6er6avi-spec/lessons-proxy.git"
             actual="$(git remote get-url origin)"
-            if [[ "$actual" != "$expected" ]]; then
-              echo "Unexpected proxy origin: $actual; refusing to deploy." >&2
-              exit 1
-            fi
+            case "$actual" in
+              https://github.com/6er6avi-spec/lessons-proxy.git|git@github.com:6er6avi-spec/lessons-proxy.git) ;;
+              *)
+                echo "Unexpected proxy origin: $actual; refusing to deploy." >&2
+                exit 1
+                ;;
+            esac
             if [[ -n "$(git status --porcelain)" ]]; then
               echo "Proxy checkout has local changes; refusing to overwrite them." >&2
               exit 1
