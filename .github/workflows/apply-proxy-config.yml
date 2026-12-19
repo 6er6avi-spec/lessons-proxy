@@ -34,7 +34,7 @@ jobs:
           test -n "$KNOWN_HOSTS" || { echo "Missing TASKMANAGER_PM77_KNOWN_HOSTS"; exit 1; }
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
       - name: Validate and apply proxy config
@@ -47,7 +47,7 @@ jobs:
           test -n "$SSH_USER" || { echo "Missing TASKMANAGER_PM77_SSH_USER"; exit 1; }
 
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" '
-            set -Eeuo pipefail
+            set -eu
             cd /opt/lessons-proxy
             actual="$(git remote get-url origin)"
             case "$actual" in
@@ -57,7 +57,7 @@ jobs:
                 exit 1
                 ;;
             esac
-            if [[ -n "$(git status --porcelain)" ]]; then
+            if [ -n "$(git status --porcelain)" ]; then
               echo "Proxy checkout has local changes; refusing to overwrite them." >&2
               exit 1
             fi
