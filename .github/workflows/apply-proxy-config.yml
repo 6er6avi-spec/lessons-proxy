@@ -11,10 +11,21 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: Start SSH agent
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.TASKMANAGER_PM77_SSH_KEY }}
+      - name: Decode SSH key and start agent
+        env:
+          SSH_KEY_B64: ${{ secrets.TASKMANAGER_PM77_SSH_KEY }}
+        run: |
+          set -Eeuo pipefail
+          test -n "$SSH_KEY_B64" || { echo "Missing TASKMANAGER_PM77_SSH_KEY"; exit 1; }
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s' "$SSH_KEY_B64" | base64 --decode > ~/.ssh/taskmanager_pm77
+          chmod 600 ~/.ssh/taskmanager_pm77
+          ssh-keygen -y -f ~/.ssh/taskmanager_pm77 >/dev/null
+          eval "$(ssh-agent -s)"
+          ssh-add ~/.ssh/taskmanager_pm77
+          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> "$GITHUB_ENV"
 
       - name: Configure pinned VPS host key
         env:
@@ -23,7 +34,7 @@ jobs:
           test -n "$KNOWN_HOSTS" || { echo "Missing TASKMANAGER_PM77_KNOWN_HOSTS"; exit 1; }
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
       - name: Validate and apply proxy config
