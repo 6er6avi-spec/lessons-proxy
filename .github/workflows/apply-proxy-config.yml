@@ -48,6 +48,7 @@ jobs:
 
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" '
             set -eu
+            git config --global --add safe.directory /opt/lessons-proxy
             cd /opt/lessons-proxy
             actual="$(git remote get-url origin)"
             case "$actual" in
