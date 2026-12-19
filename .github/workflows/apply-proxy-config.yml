@@ -1,6 +1,11 @@
 name: Apply shared proxy config safely
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - nginx.conf
   workflow_dispatch:
 
 permissions:
