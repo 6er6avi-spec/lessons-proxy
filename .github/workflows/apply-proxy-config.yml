@@ -34,7 +34,7 @@ jobs:
           test -n "$KNOWN_HOSTS" || { echo "Missing TASKMANAGER_PM77_KNOWN_HOSTS"; exit 1; }
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
       - name: Validate and apply proxy config
@@ -52,7 +52,7 @@ jobs:
             cd /opt/lessons-proxy
             actual="$(git remote get-url origin)"
             case "$actual" in
-              https://github.com/6er6avi-spec/lessons-proxy.git|git@github.com:6er6avi-spec/lessons-proxy.git) ;;
+              https://github.com/6er6avi-spec/lessons-proxy.git|git@github.com:6er6avi-spec/lessons-proxy.git|https://github.com/forestjava/lessons-proxy.git|git@github.com:forestjava/lessons-proxy.git) ;;
               *)
                 echo "Unexpected proxy origin: $actual; refusing to deploy." >&2
                 exit 1
@@ -62,6 +62,7 @@ jobs:
               echo "Proxy checkout has local changes; refusing to overwrite them." >&2
               exit 1
             fi
+            git remote set-url origin https://github.com/6er6avi-spec/lessons-proxy.git
             git fetch origin main
             git checkout main
             git pull --ff-only origin main
